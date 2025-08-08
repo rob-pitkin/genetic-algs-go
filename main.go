@@ -76,4 +76,8 @@ func main() {
 
 	fmt.Printf("Best individual: %v\n", bestIndividual.Chromosome)
 	fmt.Printf("Best fitness: %f\n", bestIndividual.Fitness)
+
+	dpSolution := knapsackGA.DynamicProgrammingSolution()
+	fmt.Printf("DP solution: %v\n", dpSolution.Chromosome)
+	fmt.Printf("DP fitness: %f\n", dpSolution.Fitness)
 }

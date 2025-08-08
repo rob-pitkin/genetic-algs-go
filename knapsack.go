@@ -218,3 +218,51 @@ func (k *KnapsackGA) Run() Population {
 
 	return initialPopulation
 }
+
+func (k *KnapsackGA) DynamicProgrammingSolution() *Individual {
+	dp := make(map[int]map[int]int)
+	chromosome := make([]int, len(k.items))
+	best := k.Dfs(0, k.capacity, dp)
+	chromosome = k.ReconstructSolution(dp, best)
+	return &Individual{
+		Chromosome: chromosome,
+		Fitness:    float64(best),
+	}
+}
+
+func (k *KnapsackGA) Dfs(start int, remainingWeight int, memo map[int]map[int]int) int {
+	if start == len(k.items) {
+		return 0
+	}
+	if remainingWeight < 0 {
+		return -1
+	}
+	if memo[start] != nil && memo[start][remainingWeight] != 0 {
+		return memo[start][remainingWeight]
+	}
+
+	ans := max(0, k.Dfs(start+1, remainingWeight, memo))
+	if remainingWeight-k.items[start].Weight >= 0 {
+		ans = max(ans, k.items[start].Value+k.Dfs(start+1, remainingWeight-k.items[start].Weight, memo))
+	}
+	if memo[start] == nil {
+		memo[start] = make(map[int]int)
+	}
+	memo[start][remainingWeight] = ans
+	return ans
+}
+
+func (k *KnapsackGA) ReconstructSolution(dp map[int]map[int]int, best int) []int {
+	chromosome := make([]int, len(k.items))
+	remainingWeight := k.capacity
+
+	for i := 0; i < len(k.items); i++ {
+		if dp[i+1] != nil && dp[i+1][remainingWeight] < dp[i][remainingWeight] {
+			chromosome[i] = 1
+			remainingWeight -= k.items[i].Weight
+		} else {
+			chromosome[i] = 0
+		}
+	}
+	return chromosome
+}
